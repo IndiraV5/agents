@@ -55,7 +55,7 @@ record_user_details_json = {
 
 record_unknown_question_json = {
     "name": "record_unknown_question",
-    "description": "Always use this tool to record any question that couldn't be answered as you didn't know the answer",
+    "description": "Use this tool ONLY when you cannot answer the question confidently or the question is outside the assistant's knowledge about Indira Verma.",
     "parameters": {
         "type": "object",
         "properties": {
@@ -76,8 +76,10 @@ tools = [{"type": "function", "function": record_user_details_json},
 class Me:
 
     def __init__(self):
-        self.openai = OpenAI()
-        self.name = "Ed Donner"
+        DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1"
+        deepseek_api_key = os.getenv("DEEPSEEK_API_KEY")
+        self.deepseek = OpenAI (base_url=DEEPSEEK_BASE_URL, api_key=deepseek_api_key)
+        self.name = "Indira Verma"
         reader = PdfReader("me/linkedin.pdf")
         self.linkedin = ""
         for page in reader.pages:
@@ -116,7 +118,7 @@ If the user is engaging in discussion, try to steer them towards getting in touc
         messages = [{"role": "system", "content": self.system_prompt()}] + history + [{"role": "user", "content": message}]
         done = False
         while not done:
-            response = self.openai.chat.completions.create(model="gpt-4o-mini", messages=messages, tools=tools)
+            response = self.deepseek.chat.completions.create(model="deepseek-chat", messages=messages, tools=tools)
             if response.choices[0].finish_reason=="tool_calls":
                 message = response.choices[0].message
                 tool_calls = message.tool_calls
